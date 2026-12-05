@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>حساب البيت</title>
+  <meta name="description" content="تطبيق متابعة مصروفات البيتين، المشتريات والفواتير، متابعة الأسعار، الخدمات والمرافق، دخل بيت ستو والتسويات.">
+  <meta property="og:title" content="حساب البيت">
+  <meta property="og:description" content="تطبيق متابعة مصروفات البيتين، المشتريات والفواتير، متابعة الأسعار، الخدمات والمرافق، دخل بيت ستو والتسويات.">
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <section class="login" id="login-view" aria-labelledby="login-title">
+    <div class="login-intro">
+      <div class="identity"><span class="brand-mark" aria-hidden="true"><i></i><i></i></span><strong>حساب البيت</strong></div>
+      <div class="intro-copy">
+        <h1>مصروفات البيتين<br>في مكان واحد.</h1>
+        <p>تابع مشتريات كل بيت، قسّم المصروفات المشتركة، واعرف المبلغ المتبقي للتسوية.</p>
+        <div class="intro-houses"><span><i></i>بيت ستو</span><span><i></i>بيتنا</span></div>
+      </div>
+      <div class="intro-decoration" aria-hidden="true"></div>
+    </div>
+    <div class="login-main">
+      <form id="login-form" class="login-form">
+        <div class="login-icon" aria-hidden="true">⌂</div>
+        <h2 id="login-title">تسجيل الدخول</h2>
+        <p class="muted" id="setup-help" hidden>أنشئ حسابك الأول واختر كلمة مرور من ١٠ محارف على الأقل.</p>
+        <label id="setup-token-label" hidden>رمز الإعداد
+          <span class="hint">افتح رابط الإعداد من نافذة التشغيل، أو انسخ الرمز الذي يأتي بعد <bdi dir="ltr">#setup=</bdi>.</span>
+          <input name="token" dir="ltr" autocomplete="off" maxlength="32" disabled>
+        </label>
+        <label>اسم المستخدم<input name="username" autocomplete="username" maxlength="60" required></label>
+        <label>كلمة المرور<input name="password" type="password" autocomplete="current-password" maxlength="256" required></label>
+        <label id="setup-confirmation" hidden>تأكيد كلمة المرور<input name="confirmation" type="password" autocomplete="new-password" minlength="10" maxlength="256" disabled></label>
+        <p class="form-error" id="login-error" role="alert" hidden></p>
+        <button class="primary" type="submit" disabled>دخول</button>
+        <button class="outline" type="button" id="preview-admin-login" hidden>الدخول كحساب رئيسي</button>
+      </form>
+    </div>
+  </section>
+
+  <div class="app" id="app-view" hidden>
+    <aside class="sidebar">
+      <div class="identity"><span class="brand-mark" aria-hidden="true"><i></i><i></i></span><strong>حساب البيت</strong></div>
+      <nav aria-label="أقسام التطبيق">
+        <a href="#overview" data-view="overview"><span aria-hidden="true">▦</span>نظرة عامة</a>
+        <a href="#purchases" data-view="purchases"><span aria-hidden="true">▤</span>المشتريات</a>
+        <a href="#prices" data-view="prices"><span aria-hidden="true">↗</span>متابعة الأسعار</a>
+        <a href="#services" data-view="services"><span aria-hidden="true">▣</span>الخدمات والأجور</a>
+        <a href="#utilities" data-view="utilities"><span aria-hidden="true">▤</span>فواتير المرافق</a>
+        <a href="#income" data-view="income"><span aria-hidden="true">⊕</span>دخل ستو</a>
+        <a href="#reports" data-view="reports"><span aria-hidden="true">▥</span>التقارير</a>
+        <a href="#settlements" data-view="settlements"><span aria-hidden="true">⇄</span>التسويات</a>
+        <a href="#catalog" data-view="catalog"><span aria-hidden="true">▧</span>الكتالوج</a>
+        <a href="#accounts" data-view="accounts" hidden><span aria-hidden="true">◉</span>حسابات الدخول</a>
+      </nav>
+      <div class="account">
+        <span class="avatar" aria-hidden="true">◉</span>
+        <div><b id="account-name"></b><button class="quiet" id="logout" type="button">تسجيل الخروج</button></div>
+      </div>
+    </aside>
+    <main id="main" class="main" aria-busy="false">
+      <header class="topbar">
+        <label class="workspace-control">السجل
+          <select id="workspace">
+            <option value="">البيتان معًا</option>
+            <option value="s">بيت ستو</option>
+            <option value="h">بيتنا</option>
+          </select>
+        </label>
+        <span id="workspace-label" hidden></span>
+        <button class="primary" id="new-purchase" type="button" disabled><span aria-hidden="true">＋</span> إضافة شراء</button>
+      </header>
+      <div class="main-body">
+        <p id="app-error" class="form-error" role="alert" hidden></p>
+        <p id="toast" role="status" hidden></p>
+        <div id="content"></div>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="editor" aria-labelledby="editor-title">
+    <div class="dialog-heading">
+      <h2 id="editor-title"></h2>
+      <button title="إغلاق" aria-label="إغلاق" type="button" id="close-editor" class="icon-button">×</button>
+    </div>
+    <form id="editor-form">
+      <details id="editor-add-category" class="report-detail inline-category" hidden>
+        <summary>إضافة قسم</summary>
+        <div class="links">
+          <label>اسم القسم<input id="inline-category-name" maxlength="60"></label>
+          <button type="button" class="outline" id="save-inline-category">حفظ القسم</button>
+        </div>
+        <p id="inline-category-status" class="hint" role="status" hidden></p>
+        <p id="inline-category-error" class="form-error" role="alert" hidden></p>
+      </details>
+      <div id="editor-fields"></div>
+      <p id="editor-error" class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button class="primary" type="submit">حفظ</button>
+        <button class="outline" type="button" id="cancel-editor">إلغاء</button>
+        <button class="danger" type="button" id="delete-record" hidden>حذف العملية</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
